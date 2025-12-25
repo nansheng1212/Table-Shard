@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: table-shard-test-demo
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://123.57.37.4:3306/test_shard?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: password!@#
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.iwhalecloud.testdemo.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 分表配置
+sharding:
+  # 日期分表配置 - 适用于日志表、订单表等按时间分表
+  date-config-shard-configs:
+    - table-name: user_log              # 原始表名
+      actual-data-nodes: user_log_$->{yyyyMMdd}  # 分表命名规则：user_log_20240101
+      strategy: DATE
+    - table-name: order                 # 订单表按月份分表
+      actual-data-nodes: order_$->{yyyyMM}
+      strategy: DATE
+
+  # 自定义分表配置 - 适用于按业务字段分表
+  custom-table-shard-configs:
+    - table-name: order_detail          # 原始表名
+      shard-columns: REGION_ID          # 分片字段（多个用逗号分隔，如：REGION_ID,SEGM_ID）
+      actual-data-nodes: order_detail_$->{0101..0110}  # 分表列表：order_detail_0101 到 order_detail_0110
+      strategy: CUSTOM
+    - table-name: equipment             # 设备表
+      shard-columns: SEGM_ID,OLD_ID_EQP,REGION_ID  # 支持多个字段，按优先级匹配
+      actual-data-nodes: equipment_$->{3301..3311}
+      strategy: CUSTOM
+
+# 日志配置
+logging:
+  level:
+    com.iwhalecloud: DEBUG
+    org.springframework: INFO
+    org.mybatis: DEBUG
+

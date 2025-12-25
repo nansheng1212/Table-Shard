@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iwhalecloud.testdemo.mapper.UserLogMapper">
+
+    <!-- 插入用户日志 - 自动路由到对应日期的分表 -->
+    <insert id="insert" parameterType="com.iwhalecloud.testdemo.entity.UserLog" 
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_log (
+            user_id, action_type, content, create_time
+        ) VALUES (
+            #{userId}, #{actionType}, #{content}, #{createTime}
+        )
+    </insert>
+
+    <!-- 根据用户ID查询日志 -->
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="com.iwhalecloud.testdemo.entity.UserLog">
+        SELECT id, user_id, action_type, content, create_time
+        FROM user_log
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询日志 -->
+    <select id="selectById" parameterType="java.lang.Long" resultType="com.iwhalecloud.testdemo.entity.UserLog">
+        SELECT id, user_id, action_type, content, create_time
+        FROM user_log
+        WHERE id = #{id}
+    </select>
+
+    <!-- 更新日志内容 -->
+    <update id="updateContent">
+        UPDATE user_log
+        SET content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除日志 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM user_log
+        WHERE id = #{id}
+    </delete>
+
+</mapper>
+

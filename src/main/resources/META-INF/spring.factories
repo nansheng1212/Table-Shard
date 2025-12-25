@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.iwhalecloud.shard.MybatisStatementInterceptor,\
+com.iwhalecloud.shard.config.ShardConfig,\
+com.iwhalecloud.shard.TableShardStrategyAutoConfiguration

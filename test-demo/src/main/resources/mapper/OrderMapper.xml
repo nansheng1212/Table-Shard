@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iwhalecloud.testdemo.mapper.OrderMapper">
+
+    <!-- 插入订单 - 自动路由到对应月份的分表 -->
+    <insert id="insert" parameterType="com.iwhalecloud.testdemo.entity.Order" 
+            useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO `order` (
+            user_id, amount, status, create_time
+        ) VALUES (
+            #{userId}, #{amount}, #{status}, #{createTime}
+        )
+    </insert>
+
+    <!-- 根据订单ID查询 -->
+    <select id="selectByOrderId" parameterType="java.lang.Long" resultType="com.iwhalecloud.testdemo.entity.Order">
+        SELECT order_id, user_id, amount, status, create_time
+        FROM `order`
+        WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 根据用户ID查询订单列表 -->
+    <select id="selectByUserId" parameterType="java.lang.Long" resultType="com.iwhalecloud.testdemo.entity.Order">
+        SELECT order_id, user_id, amount, status, create_time
+        FROM `order`
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 更新订单状态 -->
+    <update id="updateStatus">
+        UPDATE `order`
+        SET status = #{status}
+        WHERE order_id = #{orderId}
+    </update>
+
+</mapper>
+
